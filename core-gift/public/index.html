@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Gift - NFT Marketplace</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Заголовок с балансом -->
+        <header class="header">
+            <div class="balance-container">
+                <div class="stars-balance">
+                    <span class="star-icon">⭐</span>
+                    <span id="starsBalance">0</span>
+                </div>
+                <button class="add-stars-btn" onclick="showTopUpModal()">+</button>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar"></div>
+                <div class="user-name" id="userName">@username</div>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Страница маркета -->
+            <div id="marketPage" class="page active">
+                <div class="market-status" id="marketStatus">
+                    <div class="duck-icon">🦆</div>
+                    <h2>Маркет откроется через</h2>
+                    <div class="countdown">
+                        <div class="countdown-item">
+                            <span id="days">26</span>
+                            <label>дней</label>
+                        </div>
+                        <div class="countdown-item">
+                            <span id="hours">21</span>
+                            <label>часов</label>
+                        </div>
+                        <div class="countdown-item">
+                            <span id="minutes">53</span>
+                            <label>минут</label>
+                        </div>
+                        <div class="countdown-item">
+                            <span id="seconds">47</span>
+                            <label>секунд</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nft-grid" id="nftGrid" style="display: none;">
+                    <!-- NFT карточки будут добавлены динамически -->
+                </div>
+            </div>
+
+            <!-- Страница профиля -->
+            <div id="profilePage" class="page">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar"></div>
+                    <div class="profile-name" id="profileName">@username</div>
+                    <div class="profile-id">
+                        <span>ID: </span>
+                        <span id="profileId">123456789</span>
+                        <button class="copy-btn" onclick="copyToClipboard('profileId')">📋</button>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="purchasedCount">0</div>
+                        <div class="stat-label">Куплено</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalSpent">0</div>
+                        <div class="stat-label">Общий объем трат</div>
+                        <div class="star-icon">⭐</div>
+                    </div>
+                </div>
+
+                <div class="my-gifts">
+                    <h3>Мои подарки</h3>
+                    <div class="gifts-grid" id="giftsGrid">
+                        <!-- Подарки пользователя будут добавлены динамически -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Страница P2P маркета -->
+            <div id="p2pPage" class="page">
+                <div class="p2p-header">
+                    <h2>P2P Маркет</h2>
+                    <p>Покупайте и продавайте NFT с другими пользователями</p>
+                </div>
+                <div class="coming-soon">
+                    <div class="duck-icon">🦆</div>
+                    <h3>Скоро...</h3>
+                    <p>P2P маркет находится в разработке</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Нижняя навигация -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="showPage('market')">
+                <span class="nav-icon">🛍️</span>
+                <span class="nav-label">Маркет</span>
+            </button>
+            <button class="nav-item" onclick="showPage('activity')" style="display: none;">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Активность</span>
+            </button>
+            <button class="nav-item" onclick="showPage('p2p')">
+                <span class="nav-icon">🛍️</span>
+                <span class="nav-label">P2P маркет</span>
+            </button>
+            <button class="nav-item" onclick="showPage('profile')">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Профиль</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Модальные окна -->
+    
+    <!-- Модальное окно пополнения -->
+    <div id="topUpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Пополнение Stars</h3>
+                <button class="close-btn" onclick="closeModal('topUpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="star-icon-large">⭐</div>
+                <p>Введите количество Stars для пополнения</p>
+                <div class="input-group">
+                    <label>Количество Stars:</label>
+                    <input type="number" id="starsAmount" placeholder="100" min="1">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeModal('topUpModal')">Отмена</button>
+                    <button class="btn-primary" onclick="topUpStars()">Пополнить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно NFT -->
+    <div id="nftModal" class="modal">
+        <div class="modal-content nft-modal-content">
+            <div class="modal-header">
+                <button class="close-btn" onclick="closeModal('nftModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="nft-image-container">
+                    <img id="modalNftImage" src="" alt="NFT">
+                    <div class="nft-count" id="modalNftCount">1</div>
+                </div>
+                <h3 id="modalNftName">NFT Name</h3>
+                
+                <div class="nft-actions">
+                    <button class="btn-secondary" onclick="showWithdrawModal()">
+                        <span>📤</span>
+                        Вывести
+                    </button>
+                    <button class="btn-primary" onclick="showTransferModal()">
+                        <span>🔄</span>
+                        Передача
+                    </button>
+                </div>
+
+                <div class="nft-details">
+                    <div class="detail-row">
+                        <span class="label">ID подарка</span>
+                        <span class="value" id="modalGiftId">#1</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Владелец</span>
+                        <span class="value" id="modalOwner">@username</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Модель</span>
+                        <span class="value" id="modalModel">Model</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Фон</span>
+                        <span class="value" id="modalBackground">BLACK</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Статус</span>
+                        <span class="value unique" id="modalStatus">Уникальный</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно передачи -->
+    <div id="transferModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Передача NFT</h3>
+                <button class="close-btn" onclick="closeModal('transferModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Введите Telegram ID получателя:</p>
+                <div class="input-group">
+                    <label>Telegram ID:</label>
+                    <input type="number" id="recipientId" placeholder="123456789">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeModal('transferModal')">Отмена</button>
+                    <button class="btn-primary" onclick="transferNFT()">Передать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно вывода -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Вывод</h3>
+                <button class="close-btn" onclick="closeModal('withdrawModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="coming-soon-small">
+                    <p>Скоро добавим</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно покупки -->
+    <div id="purchaseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Покупка NFT</h3>
+                <button class="close-btn" onclick="closeModal('purchaseModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="purchase-nft-info">
+                    <img id="purchaseNftImage" src="" alt="NFT">
+                    <h4 id="purchaseNftName">NFT Name</h4>
+                    <div class="price">
+                        <span class="star-icon">⭐</span>
+                        <span id="purchaseNftPrice">150</span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeModal('purchaseModal')">Отмена</button>
+                    <button class="btn-primary" onclick="confirmPurchase()">Купить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
+
